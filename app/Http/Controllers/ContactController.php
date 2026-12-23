@@ -51,7 +51,11 @@ class ContactController extends BaseController
             Mail::to($inputs['email'])->send(new ContactMail($inputs));
 
             // 管理者への通知メール
-            Mail::to(config('mail.contact_to'))->send(new ContactMail($inputs, true));
+            $adminMail = Mail::to(config('mail.contact_to'));
+            if (! empty(config('mail.contact_cc'))) {
+                $adminMail->cc(config('mail.contact_cc'));
+            }
+            $adminMail->send(new ContactMail($inputs, true));
         } catch (Throwable $e) {
             // メール送信に失敗した場合もお客様には完了画面を表示し、ログで検知できるようにする
             Log::error('お問い合わせメールの送信に失敗しました', [

@@ -72,7 +72,7 @@ class ContactFormTest extends TestCase
     public function test_send_saves_contact_and_sends_mails(): void
     {
         Mail::fake();
-        config(['mail.contact_to' => 'info@coredesia.example']);
+        config(['mail.contact_to' => 'info@coredesia.example', 'mail.contact_cc' => ['cc@coredesia.example']]);
 
         $this->post('/contact/send', $this->validInput())
             ->assertOk()
@@ -84,7 +84,7 @@ class ContactFormTest extends TestCase
         ]);
 
         Mail::assertSent(ContactMail::class, fn ($mail) => $mail->hasTo('taro@gmail.com') && ! $mail->is_admin);
-        Mail::assertSent(ContactMail::class, fn ($mail) => $mail->hasTo('info@coredesia.example') && $mail->is_admin && $mail->hasReplyTo('taro@gmail.com'));
+        Mail::assertSent(ContactMail::class, fn ($mail) => $mail->hasTo('info@coredesia.example') && $mail->hasCc('cc@coredesia.example') && $mail->is_admin && $mail->hasReplyTo('taro@gmail.com'));
     }
 
     public function test_send_revalidates_tampered_values(): void
