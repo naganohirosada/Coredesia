@@ -118,4 +118,7 @@ return [
     // お問い合わせの通知先（未設定の場合は送信元アドレスに送る）
     'contact_to' => env('MAIL_CONTACT_TO', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
 
+    // お問い合わせ通知のCC（カンマ区切りで複数指定可・未設定ならCCなし）
+    'contact_cc' => array_values(array_filter(array_map('trim', explode(',', (string) env('MAIL_CONTACT_CC', ''))))),
+
 ];
